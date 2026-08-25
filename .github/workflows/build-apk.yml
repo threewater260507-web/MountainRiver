@@ -17,9 +17,9 @@ jobs:
       - name: Build APK (kivy/buildozer)
         working-directory: app
         run: |
-          yes | docker run --rm -i \
+          docker run --rm --entrypoint bash \
             -v "$PWD":/home/user/src -w /home/user/src \
-            kivy/buildozer android debug
+            kivy/buildozer -c "yes | buildozer android debug"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
