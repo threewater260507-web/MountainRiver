@@ -1,0 +1,32 @@
+name: Build Android APK
+
+# 在 GitHub 托管的 runner 上构建（拥有正常网络，可拉取 Android SDK/NDK）。
+# 手动触发：仓库 → Actions → Build Android APK → Run workflow
+# 或从本机 push 到仓库（仅 app/ 或本文件变动时触发）。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK (kivy/buildozer)
+        working-directory: app
+        run: |
+          yes | docker run --rm -i \
+            -v "$PWD":/home/user/src -w /home/user/src \
+            kivy/buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shanshuihuichan-apk
+          path: app/bin/*.apk
+          if-no-files-found: error
