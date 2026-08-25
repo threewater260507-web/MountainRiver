@@ -1,0 +1,29 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK (kivy/buildozer)
+        working-directory: app
+        run: |
+          yes | docker run --rm -i \
+            -v "$PWD":/home/user/src -w /home/user/src \
+            kivy/buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shanshuihuichan-apk
+          path: app/bin/*.apk
+          if-no-files-found: error
